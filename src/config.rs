@@ -129,6 +129,17 @@ impl Config {
             .map(|e| (e.key.as_str(), e.value.as_str()))
     }
 
+    /// Iterate the names of the sections that have an assignment, in
+    /// first-insertion order. Use it with [`Config::section`] for a config
+    /// whose section names are not known in advance.
+    pub fn sections(&self) -> impl Iterator<Item = &str> {
+        let mut seen = std::collections::HashSet::new();
+        self.entries
+            .iter()
+            .map(|e| e.section.as_str())
+            .filter(move |name| seen.insert(*name))
+    }
+
     /// Every file that contributed, in apply order.
     #[must_use]
     pub fn sources(&self) -> &[PathBuf] {

@@ -201,3 +201,18 @@ fn non_conf_extension_ignored_in_dropin_dir() {
     assert_eq!(cfg.get("S", "key"), Some("yes"));
     assert_eq!(cfg.sources().len(), 1);
 }
+
+#[test]
+fn sections_lists_each_section_once_in_first_seen_order() {
+    let root = TempRoot::new("sections");
+    root.write(
+        "usr/lib/foo/main.conf",
+        "[B]\nk=1\n[A]\nk=1\n[B]\nother=2\n[Empty]\n",
+    );
+    root.write("etc/foo/main.conf.d/10-more.conf", "[A]\nk=2\n[C]\nk=1\n");
+
+    let paths = SearchPaths::standard_with_root("foo", root.path());
+    let cfg = Config::load("main.conf", &paths).expect("load");
+
+    assert_eq!(cfg.sections().collect::<Vec<_>>(), ["B", "A", "C"]);
+}
