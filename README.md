@@ -19,6 +19,24 @@ For non-standard layouts (custom directories, a chroot root, etc.) use
 `SearchPaths::new(...)` or `SearchPaths::standard_with_root(...)` and
 pass the result to `Config::load`.
 
+## A directory of config files
+
+`conf_files_list` lists the files with a suffix across the search paths,
+for a program that reads one file per object, like the `.network` files
+of systemd-networkd. A file in a directory with a higher priority
+replaces a file of the same name in a lower one. An empty file or a
+symlink to `/dev/null` masks the name, so it is not listed:
+
+```rust
+use sd_conf::{conf_files_list, Config, SearchPaths};
+
+let paths = SearchPaths::standard("foobar/rules");
+for name in conf_files_list(".rule", &paths) {
+    let cfg = Config::load(&name, &paths)?;
+    println!("{name}: {:?}", cfg.get("Rule", "Match"));
+}
+```
+
 ## Parsing a string
 
 `parse_str` parses input that is not a file on disk, for example a unit
